@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project Picker</title>
+  <style>
+    :root {
+      --bg: #f7f4ef;
+      --card: #fffaf2;
+      --card-2: #ffffff;
+      --text: #1f2933;
+      --muted: #6b7280;
+      --line: #e6ded2;
+      --brand: #2f6f5e;
+      --brand-dark: #25584b;
+      --soft: #e8f3ee;
+      --warning: #a16207;
+      --danger: #b91c1c;
+      --shadow: 0 14px 40px rgba(31, 41, 51, 0.08);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top left, #eef8f3 0, transparent 34%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: stretch;
+      margin-bottom: 20px;
+    }
+
+    .hero-card,
+    .card {
+      background: rgba(255, 250, 242, 0.92);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 250px;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--brand);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 6vw, 64px);
+      line-height: 1;
+      letter-spacing: -0.06em;
+    }
+
+    .subtitle {
+      margin: 18px 0 0;
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .today-panel {
+      padding: 22px;
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .choice-row {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .choice-row label,
+    .form-grid label,
+    .portfolio-form label,
+    .advance-form label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--text);
+      padding: 11px 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 4px rgba(47, 111, 94, 0.1);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-weight: 800;
+      background: var(--brand);
+      color: #fff;
+      transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+      min-height: 44px;
+    }
+
+    .btn:hover {
+      background: var(--brand-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn.secondary {
+      background: var(--soft);
+      color: var(--brand-dark);
+    }
+
+    .btn.secondary:hover {
+      background: #dcece5;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+
+    .btn.danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .btn.full {
+      width: 100%;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-grid .wide {
+      grid-column: 1 / -1;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .small-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .project-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .project-card {
+      padding: 16px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+
+    .project-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .project-name {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 10px 0 0;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--brand-dark);
+      background: var(--soft);
+    }
+
+    .tag.sleepy {
+      color: var(--warning);
+      background: #fef3c7;
+    }
+
+    .next-action {
+      margin: 14px 0 0;
+      padding: 12px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px dashed #d7dde4;
+    }
+
+    .next-action strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .project-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .mini-btn {
+      min-height: 36px;
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .mini-btn:hover {
+      background: #e5e7eb;
+    }
+
+    .mini-btn.primary {
+      color: #fff;
+      background: var(--brand);
+    }
+
+    .mini-btn.danger {
+      color: var(--danger);
+      background: #fee2e2;
+    }
+
+    .recommendation {
+      display: none;
+      margin-top: 16px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .recommendation.active {
+      display: block;
+    }
+
+    .recommendation h3 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .reason {
+      color: var(--muted);
+      margin: 8px 0 0;
+    }
+
+    .empty {
+      padding: 20px;
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+      color: var(--muted);
+      text-align: center;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.38);
+      z-index: 20;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal {
+      width: min(580px, 100%);
+      max-height: min(760px, calc(100vh - 40px));
+      overflow: auto;
+      padding: 22px;
+      border-radius: 24px;
+      background: var(--card);
+      box-shadow: 0 28px 90px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .advance-form,
+    .portfolio-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .history-list,
+    .portfolio-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .history-item,
+    .portfolio-item {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .history-item time,
+    .portfolio-item time {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .portfolio-item img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-top: 10px;
+      border: 1px solid var(--line);
+    }
+
+    .portfolio-item a {
+      color: var(--brand);
+      font-weight: 800;
+      word-break: break-all;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .month-output {
+      white-space: pre-wrap;
+      background: #111827;
+      color: #f9fafb;
+      padding: 14px;
+      border-radius: 16px;
+      overflow-x: auto;
+      font-size: 13px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid var(--line);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      letter-spacing: -0.04em;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 860px) {
+      .hero,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-card {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100% - 20px, 1120px);
+        padding-top: 14px;
+      }
+
+      .hero-card,
+      .today-panel,
+      .card {
+        padding: 18px;
+        border-radius: 18px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .project-top {
+        flex-direction: column;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <div class="hero-card">
+        <div>
+          <p class="eyebrow">Project Picker</p>
+          <h1>今天做哪个项目？</h1>
+          <p class="subtitle">把项目拆成下一步动作。根据今天的精力、时间和项目沉睡时间，轻量推荐一个可以推进的任务。</p>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+
+      <aside class="today-panel hero-card">
+        <h2 class="panel-title">今日状态</h2>
+        <div class="choice-row">
+          <label>
+            精力状态
+            <select id="energySelect">
+              <option value="low">低</option>
+              <option value="normal" selected>普通</option>
+              <option value="high">高</option>
+            </select>
+          </label>
+          <label>
+            可用时间
+            <select id="timeSelect">
+              <option value="10">10 分钟</option>
+              <option value="30" selected>30 分钟</option>
+              <option value="60">60 分钟</option>
+            </select>
+          </label>
+        </div>
+        <button class="btn full" id="pickBtn">帮我选一个</button>
+        <div class="recommendation" id="recommendation"></div>
+      </aside>
+    </section>
+
+    <section class="grid">
+      <div>
+        <section class="card">
+          <div class="section-head">
+            <h2>新增项目</h2>
+          </div>
+          <form id="projectForm" class="form-grid">
+            <label class="wide">
+              项目名称
+              <input id="nameInput" required placeholder="例如：AI 小工具合集" />
+            </label>
+            <label>
+              项目类型
+              <select id="typeInput" required>
+                <option>AI 编程</option>
+                <option>音乐</option>
+                <option>唱歌</option>
+                <option>桌游</option>
+                <option>生活</option>
+                <option>赚钱</option>
+                <option>工具整理</option>
+              </select>
+            </label>
+            <label>
+              预计耗时
+              <select id="durationInput" required>
+                <option value="10">10 分钟</option>
+                <option value="30" selected>30 分钟</option>
+                <option value="60">60 分钟</option>
+              </select>
+            </label>
+            <label>
+              难度
+              <select id="difficultyInput" required>
+                <option value="1">1 · 很轻松</option>
+                <option value="2" selected>2 · 普通</option>
+                <option value="3">3 · 有挑战</option>
+              </select>
+            </label>
+            <label class="wide">
+              下一步动作
+              <textarea id="nextActionInput" required placeholder="例如：把第一个页面草图画出来"></textarea>
+            </label>
+            <button class="btn wide" type="submit">添加项目</button>
+          </form>
+          <p class="small-note">建议下一步动作写得很小，最好是今天真的能完成的一件事。</p>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <h2>作品库</h2>
+            <button class="btn secondary" id="monthlyBtn" type="button">生成本月作品清单</button>
+          </div>
+          <p class="small-note">每完成一个阶段，可以上传截图或填写链接。你会更清楚地看到自己一直在推进。</p>
+          <div class="month-output" id="monthOutput"></div>
+          <div class="portfolio-list" id="portfolioList"></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>项目列表</h2>
+          <div class="toolbar">
+            <select id="filterType">
+              <option value="all">全部类型</option>
+              <option>AI 编程</option>
+              <option>音乐</option>
+              <option>唱歌</option>
+              <option>桌游</option>
+              <option>生活</option>
+              <option>赚钱</option>
+              <option>工具整理</option>
+            </select>
+          </div>
+        </div>
+        <div class="project-list" id="projectList"></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="advanceModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="advanceTitle">推进项目</h3>
+        <button class="mini-btn" data-close="advanceModal">关闭</button>
+      </div>
+      <form class="advance-form" id="advanceForm">
+        <label>
+          这次完成了什么？
+          <textarea id="doneActionInput" required></textarea>
+        </label>
+        <label>
+          新的下一步动作
+          <textarea id="newNextActionInput" required placeholder="完成后，下一步做什么？"></textarea>
+        </label>
+        <button class="btn" type="submit">保存推进记录</button>
+      </form>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="portfolioModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="portfolioTitle">添加作品阶段</h3>
+        <button class="mini-btn" data-close="portfolioModal">关闭</button>
+      </div>
+      <form class="portfolio-form" id="portfolioForm">
+        <label>
+          阶段说明
+          <textarea id="stageNoteInput" required placeholder="例如：完成第一版可用原型"></textarea>
+        </label>
+        <label>
+          作品链接，可选
+          <input id="stageLinkInput" placeholder="https://..." />
+        </label>
+        <label>
+          截图，可选
+          <input id="stageImageInput" type="file" accept="image/*" />
+        </label>
+        <button class="btn" type="submit">加入作品库</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "project-picker-v1";
+
+    const state = {
+      projects: [],
+      selectedProjectId: null,
+      currentPickId: null,
+    };
+
+    const els = {
+      stats: document.getElementById("stats"),
+      projectForm: document.getElementById("projectForm"),
+      projectList: document.getElementById("projectList"),
+      portfolioList: document.getElementById("portfolioList"),
+      recommendation: document.getElementById("recommendation"),
+      pickBtn: document.getElementById("pickBtn"),
+      monthlyBtn: document.getElementById("monthlyBtn"),
+      monthOutput: document.getElementById("monthOutput"),
+      filterType: document.getElementById("filterType"),
+      energySelect: document.getElementById("energySelect"),
+      timeSelect: document.getElementById("timeSelect"),
+      advanceModal: document.getElementById("advanceModal"),
+      advanceTitle: document.getElementById("advanceTitle"),
+      advanceForm: document.getElementById("advanceForm"),
+      doneActionInput: document.getElementById("doneActionInput"),
+      newNextActionInput: document.getElementById("newNextActionInput"),
+      historyList: document.getElementById("historyList"),
+      portfolioModal: document.getElementById("portfolioModal"),
+      portfolioTitle: document.getElementById("portfolioTitle"),
+      portfolioForm: document.getElementById("portfolioForm"),
+      stageNoteInput: document.getElementById("stageNoteInput"),
+      stageLinkInput: document.getElementById("stageLinkInput"),
+      stageImageInput: document.getElementById("stageImageInput"),
+    };
+
+    function uid() {
+      return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function todayISO() {
+      return new Date().toISOString();
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "从未推进";
+      const date = new Date(iso);
+      return new Intl.DateTimeFormat("zh-CN", {
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(date);
+    }
+
+    function daysSince(iso) {
+      if (!iso) return 999;
+      const then = new Date(iso).getTime();
+      return Math.floor((Date.now() - then) / 86400000);
+    }
+
+    function escapeHTML(str = "") {
+      return str.replace(/[&<>'"]/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "'": "&#39;",
+        '"': "&quot;",
+      }[char]));
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.projects));
+    }
+
+    function load() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        seedDemoData();
+        return;
+      }
+      try {
+        state.projects = JSON.parse(raw);
+      } catch (error) {
+        console.warn("读取本地数据失败，已重置。", error);
+        state.projects = [];
+      }
+    }
+
+    function seedDemoData() {
+      state.projects = [
+        {
+          id: uid(),
+          name: "Project Picker 第一版",
+          type: "AI 编程",
+          nextAction: "把新增项目和本地保存功能跑通",
+          duration: 30,
+          difficulty: 2,
+          createdAt: todayISO(),
+          lastProgressAt: null,
+          completedToday: false,
+          history: [],
+          portfolio: [],
+        },
+        {
+          id: uid(),
+          name: "练一首完整歌曲",
+          type: "唱歌",
+          nextAction: "录 1 分钟主歌，听一遍并标出跑调位置",
+          duration: 10,
+          difficulty: 1,
+          createdAt: todayISO(),
+          lastProgressAt: null,
+          completedToday: false,
+          history: [],
+          portfolio: [],
+        },
+      ];
+      save();
+    }
+
+    function resetDailyFlagsIfNeeded() {
+      const today = new Date().toDateString();
+      const flagKey = `${STORAGE_KEY}-last-open-date`;
+      const lastOpen = localStorage.getItem(flagKey);
+      if (lastOpen !== today) {
+        state.projects = state.projects.map(project => ({ ...project, completedToday: false }));
+        localStorage.setItem(flagKey, today);
+        save();
+      }
+    }
+
+    function difficultyText(level) {
+      return {
+        1: "很轻松",
+        2: "普通",
+        3: "有挑战",
+      }[Number(level)] || "普通";
+    }
+
+    function energyMaxDifficulty(energy) {
+      return {
+        low: 1,
+        normal: 2,
+        high: 3,
+      }[energy] || 2;
+    }
+
+    function calculateScore(project, availableTime, energy) {
+      const timeFit = project.duration <= availableTime ? 30 : -100;
+      const difficultyFit = project.difficulty <= energyMaxDifficulty(energy) ? 25 : -60;
+      const dormantBonus = Math.min(daysSince(project.lastProgressAt), 21) * 2;
+      const notDoneToday = project.completedToday ? -100 : 20;
+      const smallActionBonus = project.nextAction.length <= 36 ? 8 : 0;
+      return timeFit + difficultyFit + dormantBonus + notDoneToday + smallActionBonus;
+    }
+
+    function pickProject() {
+      const availableTime = Number(els.timeSelect.value);
+      const energy = els.energySelect.value;
+      const candidates = state.projects
+        .filter(project => !project.completedToday)
+        .map(project => ({
+          project,
+          score: calculateScore(project, availableTime, energy),
+        }))
+        .sort((a, b) => b.score - a.score);
+
+      const strictMatch = candidates.find(item => item.project.duration <= availableTime && item.project.difficulty <= energyMaxDifficulty(energy));
+      const winner = strictMatch || candidates[0];
+
+      if (!winner) {
+        els.recommendation.classList.add("active");
+        els.recommendation.innerHTML = `
+          <h3>今天可以休息一下</h3>
+          <p class="reason">没有可推荐项目，或者今天的项目都已经标记完成。</p>
+        `;
+        return;
+      }
+
+      state.currentPickId = winner.project.id;
+      const sleepyDays = daysSince(winner.project.lastProgressAt);
+      const sleepyText = sleepyDays >= 999 ? "这个项目还没有推进记录" : `距离上次推进 ${sleepyDays} 天`;
+
+      els.recommendation.classList.add("active");
+      els.recommendation.innerHTML = `
+        <p class="eyebrow">今日推荐</p>
+        <h3>${escapeHTML(winner.project.name)}</h3>
+        <div class="tags">
+          <span class="tag">${escapeHTML(winner.project.type)}</span>
+          <span class="tag">${winner.project.duration} 分钟</span>
+          <span class="tag">${difficultyText(winner.project.difficulty)}</span>
+        </div>
+        <div class="next-action">
+          <strong>下一步动作</strong>
+          ${escapeHTML(winner.project.nextAction)}
+        </div>
+        <p class="reason">推荐原因：适合当前时间和精力；${sleepyText}，值得轻轻推一下。</p>
+        <div class="project-actions">
+          <button class="mini-btn primary" onclick="openAdvance('${winner.project.id}')">完成并填写下一步</button>
+          <button class="mini-btn" onclick="markDone('${winner.project.id}')">只标记今日已完成</button>
+        </div>
+      `;
+    }
+
+    function addProject(event) {
+      event.preventDefault();
+      const project = {
+        id: uid(),
+        name: document.getElementById("nameInput").value.trim(),
+        type: document.getElementById("typeInput").value,
+        nextAction: document.getElementById("nextActionInput").value.trim(),
+        duration: Number(document.getElementById("durationInput").value),
+        difficulty: Number(document.getElementById("difficultyInput").value),
+        createdAt: todayISO(),
+        lastProgressAt: null,
+        completedToday: false,
+        history: [],
+        portfolio: [],
+      };
+
+      if (!project.name || !project.nextAction) return;
+      state.projects.unshift(project);
+      save();
+      event.target.reset();
+      document.getElementById("durationInput").value = "30";
+      document.getElementById("difficultyInput").value = "2";
+      render();
+    }
+
+    function markDone(projectId) {
+      const project = state.projects.find(item => item.id === projectId);
+      if (!project) return;
+      project.completedToday = true;
+      project.lastProgressAt = todayISO();
+      project.history.unshift({
+        id: uid(),
+        doneAction: project.nextAction,
+        newNextAction: project.nextAction,
+        createdAt: todayISO(),
+      });
+      save();
+      render();
+      pickProject();
+    }
+
+    function deleteProject(projectId) {
+      const project = state.projects.find(item => item.id === projectId);
+      if (!project) return;
+      const yes = confirm(`确定删除「${project.name}」吗？作品库和推进记录也会一起删除。`);
+      if (!yes) return;
+      state.projects = state.projects.filter(item => item.id !== projectId);
+      save();
+      render();
+    }
+
+    function openAdvance(projectId) {
+      const project = state.projects.find(item => item.id === projectId);
+      if (!project) return;
+      state.selectedProjectId = projectId;
+      els.advanceTitle.textContent = `推进：${project.name}`;
+      els.doneActionInput.value = project.nextAction;
+      els.newNextActionInput.value = "";
+      renderHistory(project);
+      els.advanceModal.classList.add("active");
+    }
+
+    function submitAdvance(event) {
+      event.preventDefault();
+      const project = state.projects.find(item => item.id === state.selectedProjectId);
+      if (!project) return;
+
+      const doneAction = els.doneActionInput.value.trim();
+      const newNextAction = els.newNextActionInput.value.trim();
+      if (!doneAction || !newNextAction) return;
+
+      const now = todayISO();
+      project.history.unshift({
+        id: uid(),
+        doneAction,
+        newNextAction,
+        createdAt: now,
+      });
+      project.nextAction = newNextAction;
+      project.lastProgressAt = now;
+      project.completedToday = true;
+      save();
+      closeModal("advanceModal");
+      render();
+    }
+
+    function openPortfolio(projectId) {
+      const project = state.projects.find(item => item.id === projectId);
+      if (!project) return;
+      state.selectedProjectId = projectId;
+      els.portfolioTitle.textContent = `添加作品阶段：${project.name}`;
+      els.portfolioForm.reset();
+      els.portfolioModal.classList.add("active");
+    }
+
+    function resizeImage(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) {
+          resolve("");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = event => {
+          const img = new Image();
+          img.onload = () => {
+            const maxSize = 1000;
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function submitPortfolio(event) {
+      event.preventDefault();
+      const project = state.projects.find(item => item.id === state.selectedProjectId);
+      if (!project) return;
+
+      const note = els.stageNoteInput.value.trim();
+      const link = els.stageLinkInput.value.trim();
+      const file = els.stageImageInput.files[0];
+      if (!note) return;
+
+      const image = await resizeImage(file);
+      project.portfolio.unshift({
+        id: uid(),
+        note,
+        link,
+        image,
+        createdAt: todayISO(),
+      });
+      save();
+      closeModal("portfolioModal");
+      render();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("active");
+    }
+
+    function renderStats() {
+      const total = state.projects.length;
+      const doneToday = state.projects.filter(project => project.completedToday).length;
+      const portfolioCount = state.projects.reduce((sum, project) => sum + project.portfolio.length, 0);
+      els.stats.innerHTML = `
+        <div class="stat"><strong>${total}</strong><span>项目</span></div>
+        <div class="stat"><strong>${doneToday}</strong><span>今日完成</span></div>
+        <div class="stat"><strong>${portfolioCount}</strong><span>作品阶段</span></div>
+      `;
+    }
+
+    function renderProjects() {
+      const filter = els.filterType.value;
+      const projects = state.projects
+        .filter(project => filter === "all" || project.type === filter)
+        .sort((a, b) => {
+          if (a.completedToday !== b.completedToday) return a.completedToday ? 1 : -1;
+          return daysSince(b.lastProgressAt) - daysSince(a.lastProgressAt);
+        });
+
+      if (!projects.length) {
+        els.projectList.innerHTML = `<div class="empty">还没有符合条件的项目。先新增一个吧。</div>`;
+        return;
+      }
+
+      els.projectList.innerHTML = projects.map(project => {
+        const sleepDays = daysSince(project.lastProgressAt);
+        const isSleepy = sleepDays >= 14;
+        const sleepLabel = sleepDays >= 999 ? "未推进" : `${sleepDays} 天未推进`;
+        return `
+          <article class="project-card">
+            <div class="project-top">
+              <div>
+                <h3 class="project-name">${escapeHTML(project.name)}</h3>
+                <div class="tags">
+                  <span class="tag">${escapeHTML(project.type)}</span>
+                  <span class="tag">${project.duration} 分钟</span>
+                  <span class="tag">${difficultyText(project.difficulty)}</span>
+                  <span class="tag ${isSleepy ? "sleepy" : ""}">${sleepLabel}</span>
+                  ${project.completedToday ? `<span class="tag">今日已完成</span>` : ""}
+                </div>
+              </div>
+            </div>
+            <div class="next-action">
+              <strong>下一步动作</strong>
+              ${escapeHTML(project.nextAction)}
+            </div>
+            <p class="small-note">最近推进：${formatDate(project.lastProgressAt)}</p>
+            <div class="project-actions">
+              <button class="mini-btn primary" onclick="openAdvance('${project.id}')">完成并填写下一步</button>
+              <button class="mini-btn" onclick="openPortfolio('${project.id}')">加入作品库</button>
+              <button class="mini-btn" onclick="markDone('${project.id}')">标记今日完成</button>
+              <button class="mini-btn danger" onclick="deleteProject('${project.id}')">删除</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderHistory(project) {
+      if (!project.history.length) {
+        els.historyList.innerHTML = `<div class="empty">暂无推进记录。</div>`;
+        return;
+      }
+      els.historyList.innerHTML = project.history.map(item => `
+        <div class="history-item">
+          <time>${formatDate(item.createdAt)}</time>
+          <p><strong>完成：</strong>${escapeHTML(item.doneAction)}</p>
+          <p><strong>下一步：</strong>${escapeHTML(item.newNextAction)}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderPortfolio() {
+      const items = state.projects.flatMap(project =>
+        project.portfolio.map(item => ({ ...item, projectName: project.name, projectType: project.type }))
+      ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+      if (!items.length) {
+        els.portfolioList.innerHTML = `<div class="empty">作品库还是空的。完成一个阶段后，把截图或链接放进来。</div>`;
+        return;
+      }
+
+      els.portfolioList.innerHTML = items.slice(0, 8).map(item => `
+        <div class="portfolio-item">
+          <time>${formatDate(item.createdAt)}</time>
+          <p><strong>${escapeHTML(item.projectName)}</strong> · ${escapeHTML(item.projectType)}</p>
+          <p>${escapeHTML(item.note)}</p>
+          ${item.link ? `<p><a href="${escapeHTML(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHTML(item.link)}</a></p>` : ""}
+          ${item.image ? `<img src="${item.image}" alt="作品截图" />` : ""}
+        </div>
+      `).join("");
+    }
+
+    function generateMonthlyList() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const monthItems = state.projects.flatMap(project =>
+        project.portfolio
+          .filter(item => {
+            const date = new Date(item.createdAt);
+            return date.getFullYear() === year && date.getMonth() === month;
+          })
+          .map(item => ({ ...item, projectName: project.name, projectType: project.type }))
+      ).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+      const title = `${year} 年 ${month + 1} 月作品清单`;
+      if (!monthItems.length) {
+        els.monthOutput.textContent = `${title}\n\n这个月还没有加入作品库的阶段。`;
+      } else {
+        els.monthOutput.textContent = [
+          title,
+          "",
+          ...monthItems.map((item, index) => {
+            const date = new Date(item.createdAt).toLocaleDateString("zh-CN");
+            const link = item.link ? `\n   链接：${item.link}` : "";
+            return `${index + 1}. ${item.projectName}｜${item.projectType}\n   日期：${date}\n   阶段：${item.note}${link}`;
+          }),
+          "",
+          `合计：${monthItems.length} 个阶段。你不是原地踏步。`,
+        ].join("\n");
+      }
+      els.monthOutput.style.display = "block";
+    }
+
+    function render() {
+      renderStats();
+      renderProjects();
+      renderPortfolio();
+    }
+
+    els.projectForm.addEventListener("submit", addProject);
+    els.pickBtn.addEventListener("click", pickProject);
+    els.advanceForm.addEventListener("submit", submitAdvance);
+    els.portfolioForm.addEventListener("submit", submitPortfolio);
+    els.monthlyBtn.addEventListener("click", generateMonthlyList);
+    els.filterType.addEventListener("change", renderProjects);
+
+    document.querySelectorAll("[data-close]").forEach(button => {
+      button.addEventListener("click", () => closeModal(button.dataset.close));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", event => {
+        if (event.target === backdrop) backdrop.classList.remove("active");
+      });
+    });
+
+    window.openAdvance = openAdvance;
+    window.openPortfolio = openPortfolio;
+    window.markDone = markDone;
+    window.deleteProject = deleteProject;
+
+    load();
+    resetDailyFlagsIfNeeded();
+    render();
+  </script>
+</body>
+</html>
